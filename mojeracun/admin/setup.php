@@ -63,6 +63,9 @@ if ($action === 'save') {
 			dolibarr_del_const($db, 'MOJERACUN_LAST_SYNC', $ent); // früheres Startdatum: beim nächsten Lauf ab dort abfragen
 		}
 	}
+	$fh = GETPOSTINT('MOJERACUN_FETCH_HOUR');
+	dolibarr_set_const($db, 'MOJERACUN_FETCH_HOUR', (string) max(-1, min(23, $fh)), 'chaine', 0, '', $ent);
+	dolibarr_del_const($db, 'MOJERACUN_LAST_AUTO_DAY', $ent); // neue Uhrzeit gilt schon heute
 	dolibarr_set_const($db, 'MOJERACUN_NOTIFY_IMPORT', GETPOSTINT('MOJERACUN_NOTIFY_IMPORT') ? '1' : '0', 'chaine', 0, '', $ent);
 	dolibarr_set_const($db, 'MOJERACUN_CREATE_SUPPLIER', GETPOSTINT('MOJERACUN_CREATE_SUPPLIER') ? '1' : '0', 'chaine', 0, '', $ent);
 	dolibarr_set_const($db, 'MOJERACUN_AUTO_VALIDATE', GETPOSTINT('MOJERACUN_AUTO_VALIDATE') ? '1' : '0', 'chaine', 0, '', $ent);
@@ -133,6 +136,13 @@ if (isModEnabled('project')) {
 print '</td></tr>';
 print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('MerAutoValidate'), $langs->trans('MerAutoValidateHelp')).'</td><td>'.$form->selectyesno('MOJERACUN_AUTO_VALIDATE', getDolGlobalInt('MOJERACUN_AUTO_VALIDATE'), 1).'</td></tr>';
 print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('MerNotifyImport'), $langs->trans('MerNotifyImportHelp')).'</td><td>'.$form->selectyesno('MOJERACUN_NOTIFY_IMPORT', getDolGlobalInt('MOJERACUN_NOTIFY_IMPORT', 1), 1).'</td></tr>';
+$hours = array(-1 => $langs->trans('MerFetchHourly'));
+for ($h = 0; $h < 24; $h++) {
+	$hours[$h] = $langs->trans('MerFetchDailyAt', sprintf('%02d:00', $h));
+}
+print '<tr class="oddeven"><td>'.$form->textwithpicto($langs->trans('MerFetchHour'), $langs->trans('MerFetchHourHelp')).'</td><td>'
+	.$form->selectarray('MOJERACUN_FETCH_HOUR', $hours, MojEracunImport::fetchHour(), 0, 0, 0, '', 0, 0, 0, '', 'minwidth200')
+	.' <span class="opacitymedium">'.$langs->trans('MerServerTime', MojEracunImport::localNow()->format('H:i'), MojEracunImport::localNow()->getTimezone()->getName()).'</span></td></tr>';
 $last = getDolGlobalString('MOJERACUN_LAST_SYNC');
 print '<tr class="oddeven"><td>'.$langs->trans('MerLastSync').'</td><td>'.($last !== '' ? dol_print_date((int) $last, 'dayhour') : '–').'</td></tr>';
 print '</table>';

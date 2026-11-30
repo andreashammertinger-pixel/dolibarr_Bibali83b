@@ -91,9 +91,54 @@ class MojEracunImport
 			$this->output = $langs->transnoentities('MerNotConfigured');
 			return 0;
 		}
+		// Abholzeit: täglich ab einer Uhrzeit (Ortszeit des Servers, Standard 6:00) oder stündlich (-1).
+		// Der Job läuft stündlich und prüft selbst – so bleibt die Uhrzeit auch bei Sommer-/Winterzeit gleich,
+		// und ein ausgefallener Lauf wird zur nächsten Stunde nachgeholt.
+		$hour = self::fetchHour();
+		$local = self::localNow();
+		$today = $local->format('Y-m-d');
+		if ($hour >= 0) {
+			if ((int) $local->format('G') < $hour) {
+				$this->output = $langs->transnoentities('MerCronWait', sprintf('%02d:00', $hour));
+				return 0;
+			}
+			if (getDolGlobalString('MOJERACUN_LAST_AUTO_DAY') === $today) {
+				$this->output = $langs->transnoentities('MerCronDoneToday');
+				return 0;
+			}
+		}
 		$res = $this->run($user, 200);
 		$this->output = $this->summary();
+		if ($res >= 0 && $hour >= 0) {
+			dolibarr_set_const($this->db, 'MOJERACUN_LAST_AUTO_DAY', $today, 'chaine', 0, '', $GLOBALS['conf']->entity);
+		}
 		return $res < 0 ? 1 : 0;
+	}
+
+	/**
+	 * Aktuelle Ortszeit für die Abholzeit (kroatische Zeit; versteckte Einstellung MOJERACUN_TIMEZONE).
+	 *
+	 * @return DateTime
+	 */
+	public static function localNow()
+	{
+		try {
+			$tz = new DateTimeZone(getDolGlobalString('MOJERACUN_TIMEZONE', 'Europe/Zagreb'));
+		} catch (Exception $e) {
+			$tz = new DateTimeZone('Europe/Zagreb');
+		}
+		return new DateTime('now', $tz);
+	}
+
+	/**
+	 * Eingestellte Abholzeit.
+	 *
+	 * @return int Stunde 0–23 (täglich ab dieser Stunde) oder -1 (stündlich)
+	 */
+	public static function fetchHour()
+	{
+		$h = getDolGlobalString('MOJERACUN_FETCH_HOUR', '6');
+		return ($h === '' || !is_numeric($h)) ? 6 : max(-1, min(23, (int) $h));
 	}
 
 	/**

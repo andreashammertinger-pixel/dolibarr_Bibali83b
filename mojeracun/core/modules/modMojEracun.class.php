@@ -29,7 +29,7 @@ class modMojEracun extends DolibarrModules
 		$this->descriptionlong = 'Holt neue eRačuni aus dem Posteingang von moj-eRačun (API v2), legt Lieferanten und Lieferantenrechnungen (Entwurf) an und speichert PDF und XML mit vorangestelltem Rechnungsdatum.';
 		$this->editor_name = 'Green Villa and Apartment Resorts d.o.o.';
 		$this->editor_url = 'https://www.greenresorts.hr';
-		$this->version = '1.0.0';
+		$this->version = '1.1.0';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'supplier_invoice';
 
@@ -48,6 +48,7 @@ class modMojEracun extends DolibarrModules
 		$this->const = array(
 			1 => array('MOJERACUN_NOTIFY_IMPORT', 'chaine', '1', 'Dokument bei moj-eRačun als übernommen kennzeichnen', 0, 'current', 0),
 			2 => array('MOJERACUN_CREATE_SUPPLIER', 'chaine', '1', 'Unbekannte Lieferanten anlegen', 0, 'current', 0),
+			3 => array('MOJERACUN_FETCH_HOUR', 'chaine', '6', 'Abholen täglich ab dieser Stunde (-1 = stündlich)', 0, 'current', 0),
 		);
 
 		if (!isModEnabled('mojeracun')) {
@@ -59,7 +60,7 @@ class modMojEracun extends DolibarrModules
 		$this->dictionaries = array();
 		$this->boxes = array();
 
-		// stündlich abholen (läuft nur, wenn die Zugangsdaten eingetragen sind)
+		// stündlicher Job; holt täglich ab der eingestellten Uhrzeit (Standard 6:00) bzw. stündlich ab – nur mit Zugangsdaten
 		$this->cronjobs = array(
 			0 => array(
 				'label' => 'MerCronLabel',

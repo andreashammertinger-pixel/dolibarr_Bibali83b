@@ -4,7 +4,7 @@ Das Modul **moj-eRačun** holt neue eRačuni automatisch aus dem Posteingang von
 
 ## Was passiert bei jedem Abholen?
 
-1. Der Posteingang bei moj-eRačun wird abgefragt (stündlich über den geplanten Job **moj-eRačun: Posteingang abholen** oder mit **Jetzt abholen**).
+1. Der Posteingang bei moj-eRačun wird abgefragt – **täglich um 06:00** (einstellbar) über den geplanten Job **moj-eRačun: Posteingang abholen** oder jederzeit mit **Jetzt abholen**.
 2. Für jedes neue Dokument wird der **Lieferant** über OIB bzw. USt-IdNr. gesucht. Ist er unbekannt, wird er mit Adresse und IBAN aus dem eRačun angelegt.
 3. Die **Lieferantenrechnung** wird als Entwurf angelegt: Rechnungsnummer des Lieferanten, Rechnungsdatum, Fälligkeit, Positionen mit MwSt-Satz, Reverse Charge, Nachlässe und Zuschläge (z. B. Porez na potrošnju). Poziv na broj, IBAN und Leistungszeitraum stehen in der privaten Notiz.
 4. **PDF und XML** werden bei der Rechnung abgelegt (Reiter *Verknüpfte Dateien*). Der Dateiname beginnt mit dem Rechnungsdatum:
@@ -48,6 +48,7 @@ Typische Hinweise bei **Bitte prüfen**:
 | Organisationseinheit | nur bei poslovne jedinice in moj-eRačun |
 | SoftwareId | Kennung der Buchhaltungssoftware – bei moj-eRačun anfordern: integracije@moj-eracun.hr |
 | Testumgebung verwenden | *Ja* = demo.moj-eracun.hr zum Ausprobieren |
+| Abholen | **täglich um 06:00** (Standard, kroatische Zeit) – andere Uhrzeit oder *stündlich* wählbar. Fällt der Lauf aus, wird er zur nächsten vollen Stunde nachgeholt. |
 | Abholen ab | Dokumente ab diesem Datum werden übernommen |
 | Unbekannte Lieferanten anlegen | *Ja* (Standard) |
 | Projekt für neue Rechnungen | optional, z. B. Büro allgemein |
@@ -57,7 +58,7 @@ Typische Hinweise bei **Bitte prüfen**:
 Mit **Verbindung testen** wird geprüft, ob Anmeldung und SoftwareId stimmen und wie viele Dokumente in den letzten 30 Tagen im Posteingang liegen.
 
 !!! warning "Geplante Jobs"
-    Das stündliche Abholen setzt voraus, dass die **geplanten Jobs** von Dolibarr auf dem Server regelmäßig ausgeführt werden (Cron des Webhosters, z. B. alle 15 Minuten `scripts/cron/cron_run_jobs.php`). Ob die Aufgabe läuft, zeigt *Start → Einstellungen → Geplante Jobs* (Spalte *Startdatum der letzten Ausführung*).
+    Das automatische Abholen setzt voraus, dass die **geplanten Jobs** von Dolibarr auf dem Server regelmäßig (mindestens stündlich) ausgeführt werden (Cron des Webhosters, z. B. alle 15 Minuten `scripts/cron/cron_run_jobs.php`). Ob die Aufgabe läuft, zeigt *Start → Einstellungen → Geplante Jobs* (Spalte *Startdatum der letzten Ausführung*).
 
 ## Mehrere Firmen
 

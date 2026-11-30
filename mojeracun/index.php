@@ -85,6 +85,7 @@ if (!MojEracunImport::isConfigured()) {
 }
 $last = getDolGlobalString('MOJERACUN_LAST_SYNC');
 print '<div class="opacitymedium">'.$langs->trans('MerLastSync').': '.($last !== '' ? dol_print_date((int) $last, 'dayhour') : '–')
+	.' · '.$langs->trans('MerFetchHour').': '.(MojEracunImport::fetchHour() < 0 ? $langs->trans('MerFetchHourly') : $langs->trans('MerFetchDailyAt', sprintf('%02d:00', MojEracunImport::fetchHour())))
 	.' · '.$langs->trans('MerStartDate').': '.dol_escape_htmltag(getDolGlobalString('MOJERACUN_START_DATE', '–')).'</div><br>';
 
 // Zähler je Status

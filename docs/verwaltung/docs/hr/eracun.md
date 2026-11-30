@@ -4,7 +4,7 @@ Modul **moj-eRačun** automatski preuzima nove eRačune iz ulaznog sandučića [
 
 ## Što se događa pri svakom preuzimanju?
 
-1. Provjerava se ulazni sandučić u moj-eRačun (svakih sat vremena putem planiranog zadatka **moj-eRačun: preuzimanje ulaznih računa** ili gumbom **Preuzmi sada**).
+1. Provjerava se ulazni sandučić u moj-eRačun – **dnevno u 06:00** (podesivo) putem planiranog zadatka **moj-eRačun: preuzimanje ulaznih računa** ili bilo kada gumbom **Preuzmi sada**.
 2. Za svaki novi dokument **dobavljač** se traži po OIB-u odnosno PDV ID broju. Ako ne postoji, otvara se s adresom i IBAN-om iz eRačuna.
 3. **Ulazni račun** otvara se kao skica: broj računa dobavljača, datum računa, dospijeće, stavke sa stopom PDV-a, prijenos porezne obveze, popusti i dodaci (npr. porez na potrošnju). Poziv na broj, IBAN i razdoblje isporuke upisuju se u privatnu bilješku.
 4. **PDF i XML** spremaju se uz račun (kartica *Povezane datoteke i dokumenti*). Naziv datoteke počinje datumom računa:
@@ -48,6 +48,7 @@ Uobičajene napomene kod statusa **Provjeriti**:
 | Poslovna jedinica | samo ako postoje poslovne jedinice u moj-eRačun |
 | SoftwareId | oznaka knjigovodstvenog softvera – zatražiti od moj-eRačun: integracije@moj-eracun.hr |
 | Koristi testno okruženje | *Da* = demo.moj-eracun.hr za isprobavanje |
+| Preuzimanje | **dnevno u 06:00** (zadano, hrvatsko vrijeme) – moguće odabrati drugo vrijeme ili *svakih sat vremena*. Ako pokretanje izostane, nadoknađuje se sljedećeg punog sata. |
 | Preuzimati od | preuzimaju se dokumenti od ovog datuma |
 | Otvori nepoznate dobavljače | *Da* (zadano) |
 | Projekt za nove račune | neobavezno, npr. opći troškovi ureda |
@@ -57,7 +58,7 @@ Uobičajene napomene kod statusa **Provjeriti**:
 Gumbom **Provjeri vezu** provjerava se jesu li prijava i SoftwareId ispravni te koliko je dokumenata u ulaznom sandučiću u zadnjih 30 dana.
 
 !!! warning "Planirani poslovi"
-    Preuzimanje svakih sat vremena pretpostavlja da se **planirani poslovi** Dolibarra redovito izvode na poslužitelju (cron kod pružatelja hostinga, npr. svakih 15 minuta `scripts/cron/cron_run_jobs.php`). Izvodi li se zadatak, vidi se u *Početna → Postavke → Planirani poslovi* (stupac *Početni datum zadnjeg pokretanja*).
+    Automatsko preuzimanje pretpostavlja da se **planirani poslovi** Dolibarra redovito (najmanje svakih sat vremena) izvode na poslužitelju (cron kod pružatelja hostinga, npr. svakih 15 minuta `scripts/cron/cron_run_jobs.php`). Izvodi li se zadatak, vidi se u *Početna → Postavke → Planirani poslovi* (stupac *Početni datum zadnjeg pokretanja*).
 
 ## Više tvrtki
 

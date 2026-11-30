@@ -1,5 +1,10 @@
 # Changelog moj-eRačun
 
+## 1.1.0
+- **Abholzeit einstellbar**: Standard täglich um 06:00 (kroatische Zeit, Sommer-/Winterzeit automatisch), andere Uhrzeit oder stündlich wählbar; ein ausgefallener Lauf wird zur nächsten vollen Stunde nachgeholt
+- Posteingang zeigt die eingestellte Abholzeit, Einstellungen zeigen die aktuelle Uhrzeit
+- Gutschriften im Protokoll mit negativem Betrag
+
 ## 1.0.0
 - Posteingang von moj-eRačun (API v2) automatisch abholen: stündlich als geplanter Job oder mit „Jetzt abholen“
 - eRačun (UBL 2.1, HR CIUS 2025: Rechnung, Gutschrift, Storno, Vorausrechnung) → Lieferantenrechnung als Entwurf mit Positionen, MwSt-Sätzen, Reverse Charge, Nachlässen/Zuschlägen (Porez na potrošnju u. a.), Rundung, Fälligkeit, Zahlungsart; Poziv na broj, IBAN, Leistungszeitraum in der Notiz
