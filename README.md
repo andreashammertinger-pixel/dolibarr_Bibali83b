@@ -131,3 +131,21 @@ Alle OIB werden mit der Prüfziffer kontrolliert; fehlende/ungültige zeigt *Vor
 * Serienversand der Vorschreibungen per E-Mail (Sprache je Eigentümer de/hr)
 * Vollständige Übersetzungen hr_HR / en_US
 * Geplanter Job (Cron) für die monatliche Vorschreibung am 1.
+
+---
+
+# Dolibarr-Modul „moj-eRačun“ (Ordner `mojeracun/`)
+
+Holt Eingangsrechnungen automatisch aus dem Posteingang von **moj-eRačun** (API v2, `https://www.moj-eracun.hr/apis/v2/…`) und legt sie als **Lieferantenrechnung (Entwurf)** an – mit PDF und XML, Dateiname mit vorangestelltem Rechnungsdatum. Je Firma (Multicompany) einzeln einzurichten. Beschreibung für Anwender: Handbuch, Seite *Eingangsrechnungen aus moj-eRačun*; Änderungen: `mojeracun/CHANGELOG.md`.
+
+**Installation**
+
+1. `./build.sh mojeracun` → `dist/module_mojeracun-<version>.zip`, in Dolibarr über *Externes Modul bereitstellen* hochladen.
+2. In der Firma das Modul **moj-eRačun** aktivieren (benötigt Geschäftspartner, Lieferanten, Geplante Jobs).
+3. Bei moj-eRačun einen API-Zugang und die **SoftwareId** anfordern (integracije@moj-eracun.hr).
+4. *Einstellungen* des Moduls: Benutzername, Passwort, OIB, SoftwareId, Abholen ab → **Verbindung testen**.
+5. Auf dem Server müssen die geplanten Jobs von Dolibarr laufen (Cron, z. B. alle 15 Min. `php scripts/cron/cron_run_jobs.php <CRON_KEY> <login>`).
+
+**Ablauf je Dokument:** `queryInbox` → `receive` (UBL) → Lieferant über OIB/USt-IdNr. suchen oder anlegen → Rechnung mit Positionen/MwSt anlegen (gleiche Rechnungsnummer beim Lieferanten → nur Dateien anhängen) → Dateien ablegen → `notifyimport`. Protokoll in `llx_mojeracun_doc`; Fehler werden bis zu 5× automatisch erneut versucht.
+
+Versteckte Einstellung `MOJERACUN_API_URL`: abweichende API-Adresse (nur für Tests).

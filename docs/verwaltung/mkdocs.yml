@@ -62,6 +62,7 @@ plugins:
             Vorschreibung: Zaduženje
             Zahlungen: Uplate
             Kosten und Eingangsrechnungen: Troškovi i ulazni računi
+            Eingangsrechnungen aus moj-eRačun: Ulazni računi iz moj-eRačun
             Jahresabrechnung: Godišnji obračun
             Rücklage: Pričuva
             Sprachen und Texte: Jezici i tekstovi
@@ -73,6 +74,7 @@ nav:
   - Vorschreibung: vorschreibung.md
   - Zahlungen: zahlungen.md
   - Kosten und Eingangsrechnungen: kosten.md
+  - Eingangsrechnungen aus moj-eRačun: eracun.md
   - Jahresabrechnung: jahresabrechnung.md
   - Rücklage: ruecklage.md
   - Sprachen und Texte: sprachen.md
