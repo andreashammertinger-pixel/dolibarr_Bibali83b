@@ -1,5 +1,8 @@
 # Changelog moj-eRačun
 
+## 1.1.1
+- Posteingang wird in 7-Tage-Abschnitten abgefragt; bei Zeitüberschreitung oder Serverfehler wird der Abschnitt automatisch tageweise wiederholt (Empfehlung moj-eRačun)
+
 ## 1.1.0
 - **Abholzeit einstellbar**: Standard täglich um 06:00 (kroatische Zeit, Sommer-/Winterzeit automatisch), andere Uhrzeit oder stündlich wählbar; ein ausgefallener Lauf wird zur nächsten vollen Stunde nachgeholt
 - Posteingang zeigt die eingestellte Abholzeit, Einstellungen zeigen die aktuelle Uhrzeit

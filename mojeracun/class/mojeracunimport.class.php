@@ -168,9 +168,22 @@ class MojEracunImport
 		}
 		$toTs = dol_now() + 86400;
 		$docs = array();
-		for ($a = $fromTs; $a < $toTs; $a += 31 * 86400) {
-			$b = min($a + 31 * 86400, $toTs);
-			$list = $api->queryInbox(dol_print_date($a, '%Y-%m-%dT%H:%M:%S', 'gmt'), dol_print_date($b, '%Y-%m-%dT%H:%M:%S', 'gmt'));
+		// Abfrage in 7-Tage-Abschnitten; bei Zeitüberschreitung/Serverfehler den Abschnitt tageweise wiederholen
+		// (Empfehlung moj-eRačun: Query-Abfragen bei Timeout mit Filtern eingrenzen)
+		for ($a = $fromTs; $a < $toTs; $a += 7 * 86400) {
+			$b = min($a + 7 * 86400, $toTs);
+			$list = $this->queryRange($api, $a, $b);
+			if ($list === null && ($api->httpCode === 0 || $api->httpCode >= 500) && $b - $a > 86400) {
+				$list = array();
+				for ($c = $a; $c < $b; $c += 86400) {
+					$part = $this->queryRange($api, $c, min($c + 86400, $b));
+					if ($part === null) {
+						$list = null;
+						break;
+					}
+					$list = array_merge($list, $part);
+				}
+			}
 			if ($list === null) {
 				$this->error = $api->error;
 				dol_syslog('mojeracun queryInbox: '.$api->error, LOG_ERR);
@@ -221,6 +234,16 @@ class MojEracunImport
 			$n++;
 		}
 		return $n;
+	}
+
+	/**
+	 * Posteingang für einen Zeitraum abfragen.
+	 *
+	 * @return array|null
+	 */
+	private function queryRange($api, $from, $to)
+	{
+		return $api->queryInbox(dol_print_date($from, '%Y-%m-%dT%H:%M:%S', 'gmt'), dol_print_date($to, '%Y-%m-%dT%H:%M:%S', 'gmt'));
 	}
 
 	/**
