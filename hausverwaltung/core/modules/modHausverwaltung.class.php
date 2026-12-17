@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o.
+/* Copyright (C) 2026 smartIMMO
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

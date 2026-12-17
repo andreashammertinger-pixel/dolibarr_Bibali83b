@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o. — GPL v3+ */
+/* Copyright (C) 2026 smartIMMO — GPL v3+ */
 
 require_once DOL_DOCUMENT_ROOT.'/core/lib/date.lib.php';
 dol_include_once('/hausverwaltung/class/hvinvoicer.class.php');

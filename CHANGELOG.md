@@ -2,6 +2,7 @@
 
 ## 1.19.3
 - Verfasser (Herausgeber) des Moduls einheitlich **smartIMMO** – in der Modulübersicht von Dolibarr unter diesem Namen zu finden
+- Copyright in allen Dateien und in der Fußzeile der Handbücher auf **smartIMMO** umgestellt
 
 ## 1.19.2
 - Sprachcodes (z. B. sl_SI, uk_UA) in Auswahllisten und Tabellen gegen automatische Browser-Übersetzung geschützt (wurde zu „en_SI“ verfälscht)

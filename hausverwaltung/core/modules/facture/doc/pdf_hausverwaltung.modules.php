@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o. — GPL v3+ */
+/* Copyright (C) 2026 smartIMMO — GPL v3+ */
 
 /**
  * PDF-Vorlage "Vorschreibung" – Layout nach Excel-Blatt "Rechnung" (Bibali83B_Betriebskosten_Template.xlsx).

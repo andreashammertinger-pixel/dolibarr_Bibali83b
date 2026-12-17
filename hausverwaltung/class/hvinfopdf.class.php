@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o. — GPL v3+ */
+/* Copyright (C) 2026 smartIMMO — GPL v3+ */
 
 dol_include_once('/hausverwaltung/class/hvstatementpdf.class.php');
 dol_include_once('/hausverwaltung/class/hvcalculator.class.php');

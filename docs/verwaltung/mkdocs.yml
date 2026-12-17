@@ -1,6 +1,6 @@
 site_name: Hausverwaltung – Handbuch
 site_description: Handbuch für die Mitarbeiter der Hausverwaltung (Dolibarr-Modul Hausverwaltung)
-copyright: Green Villa and Apartment Resorts d.o.o.
+copyright: smartIMMO
 docs_dir: docs
 theme:
   name: material

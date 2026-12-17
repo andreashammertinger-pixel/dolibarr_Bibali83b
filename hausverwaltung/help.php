@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o. — GPL v3+ */
+/* Copyright (C) 2026 smartIMMO — GPL v3+ */
 /** Weiterleitung zur Online-Hilfe: Eigentümer (externe Benutzer) → Hilfe für Eigentümer, Mitarbeiter → Handbuch; jeweils in der Sprache des Benutzers */
 // Load Dolibarr environment
 $res = 0;

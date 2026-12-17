@@ -1,5 +1,5 @@
 <?php
-/* Copyright (C) 2026 Green Villa and Apartment Resorts d.o.o. — GPL v3+ */
+/* Copyright (C) 2026 smartIMMO — GPL v3+ */
 /** Kostenplan (Excel-Blatt "Kosten"): Kostenarten je Gebäude oder alle Gebäude */
 // Load Dolibarr environment
 $res = 0;
