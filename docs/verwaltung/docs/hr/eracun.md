@@ -5,13 +5,15 @@ Modul **moj-eRačun** automatski preuzima nove eRačune iz ulaznog sandučića [
 ## Što se događa pri svakom preuzimanju?
 
 1. Provjerava se ulazni sandučić u moj-eRačun – **dnevno u 06:00** (podesivo) putem planiranog zadatka **moj-eRačun: preuzimanje ulaznih računa** ili bilo kada gumbom **Preuzmi sada**.
-2. Za svaki novi dokument **dobavljač** se traži po OIB-u odnosno PDV ID broju. Ako ne postoji, otvara se s adresom i IBAN-om iz eRačuna.
+2. Za svaki novi dokument **dobavljač** se traži po OIB-u odnosno PDV ID broju (i bez „HR“), inače po istom nazivu (bez pravnog oblika kao d.o.o., i po aliasu). Ako pronađenom dobavljaču nedostaje OIB, dopunjuje se. Ako ne postoji, otvara se s adresom i IBAN-om iz eRačuna. Ako postoji dobavljač istog naziva, ali s drugim OIB-om, otvara se novi i označava s *Provjeriti*.
 3. **Ulazni račun** otvara se kao skica: broj računa dobavljača, datum računa, dospijeće, stavke sa stopom PDV-a, prijenos porezne obveze, popusti i dodaci (npr. porez na potrošnju). Poziv na broj, IBAN i razdoblje isporuke upisuju se u privatnu bilješku.
 4. **PDF i XML** spremaju se uz račun (kartica *Povezane datoteke i dokumenti*). Naziv datoteke počinje datumom računa:
    `2026-11-03_HEP-Opskrba_12345-1-1.pdf` i `2026-11-03_HEP-Opskrba_12345-1-1.xml`.
 5. U moj-eRačun dokument se označava kao **preuzet** (podesivo). U portalu ostaje vidljiv.
 
-Ako kod dobavljača već postoji račun s istim brojem (npr. ranije ručno unesen), **ne otvara se drugi račun**: PDF i XML prilažu se postojećem računu.
+Ako kod dobavljača već postoji isti račun (isti broj, ranije kao broj računa unesen poziv na broj ili isti niz brojeva uz isti iznos), **ne otvara se drugi račun**: PDF i XML prilažu se postojećem računu.
+
+Ako je uvezeni račun obrisan, u ulaznom sandučiću piše *Račun obrisan* – gumbom **Ponovno preuzmi** dokument se ponovno obrađuje.
 
 ## Ulazni sandučić moj-eRačun
 

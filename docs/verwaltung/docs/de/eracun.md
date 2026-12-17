@@ -5,13 +5,15 @@ Das Modul **moj-eRačun** holt neue eRačuni automatisch aus dem Posteingang von
 ## Was passiert bei jedem Abholen?
 
 1. Der Posteingang bei moj-eRačun wird abgefragt – **täglich um 06:00** (einstellbar) über den geplanten Job **moj-eRačun: Posteingang abholen** oder jederzeit mit **Jetzt abholen**.
-2. Für jedes neue Dokument wird der **Lieferant** über OIB bzw. USt-IdNr. gesucht. Ist er unbekannt, wird er mit Adresse und IBAN aus dem eRačun angelegt.
+2. Für jedes neue Dokument wird der **Lieferant** über OIB bzw. USt-IdNr. (auch ohne „HR“) gesucht, sonst über den gleichen Namen (ohne Rechtsform wie d.o.o., auch Alias). Fehlt beim gefundenen Lieferanten die OIB, wird sie ergänzt. Ist er unbekannt, wird er mit Adresse und IBAN aus dem eRačun angelegt. Gibt es einen Lieferanten mit gleichem Namen, aber anderer OIB, wird ein neuer angelegt und mit *Bitte prüfen* markiert.
 3. Die **Lieferantenrechnung** wird als Entwurf angelegt: Rechnungsnummer des Lieferanten, Rechnungsdatum, Fälligkeit, Positionen mit MwSt-Satz, Reverse Charge, Nachlässe und Zuschläge (z. B. Porez na potrošnju). Poziv na broj, IBAN und Leistungszeitraum stehen in der privaten Notiz.
 4. **PDF und XML** werden bei der Rechnung abgelegt (Reiter *Verknüpfte Dateien*). Der Dateiname beginnt mit dem Rechnungsdatum:
    `2026-11-03_HEP-Opskrba_12345-1-1.pdf` und `2026-11-03_HEP-Opskrba_12345-1-1.xml`.
 5. Bei moj-eRačun wird das Dokument als **übernommen** gekennzeichnet (einstellbar). Im Portal bleibt es sichtbar.
 
-Gibt es beim Lieferanten schon eine Rechnung mit derselben Rechnungsnummer (z. B. früher von Hand erfasst), wird **keine zweite Rechnung** angelegt: PDF und XML werden an die vorhandene Rechnung angehängt.
+Gibt es beim Lieferanten schon dieselbe Rechnung (gleiche Rechnungsnummer, früher als Rechnungsnummer erfasster Poziv na broj oder gleiche Nummernfolge mit gleichem Betrag), wird **keine zweite Rechnung** angelegt: PDF und XML werden an die vorhandene Rechnung angehängt.
+
+Wurde eine importierte Rechnung gelöscht, steht im Posteingang *Rechnung gelöscht* – mit **Erneut abholen** wird das Dokument noch einmal verarbeitet.
 
 ## Posteingang moj-eRačun
 

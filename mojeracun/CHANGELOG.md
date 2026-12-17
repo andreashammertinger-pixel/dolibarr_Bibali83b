@@ -1,5 +1,12 @@
 # Changelog moj-eRačun
 
+## 1.1.2
+- Lieferantensuche: OIB auch dann gefunden, wenn sie nur als USt-IdNr. ohne „HR“ eingetragen ist; zusätzlich Suche nach gleichem Namen (ohne Rechtsform, Satz- und Leerzeichen, auch Alias), solange dort keine andere OIB steht
+- Gefundener Lieferant bekommt fehlende OIB bzw. USt-IdNr. mit „HR“ ergänzt
+- Gleicher Name, aber andere OIB: neuer Lieferant mit Hinweis „prüfen bzw. zusammenführen“
+- Doppelte Rechnungen auch erkannt, wenn früher der Poziv na broj als Rechnungsnummer erfasst wurde oder die Rechnungsnummer (Ziffernfolge) in der vorhandenen Nummer steckt und der Betrag gleich ist
+- „Erneut abholen“ auch für Einträge, deren Rechnung gelöscht wurde
+
 ## 1.1.1
 - Posteingang wird in 7-Tage-Abschnitten abgefragt; bei Zeitüberschreitung oder Serverfehler wird der Abschnitt automatisch tageweise wiederholt (Empfehlung moj-eRačun)
 

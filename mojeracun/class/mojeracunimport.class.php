@@ -326,7 +326,7 @@ class MojEracunImport
 				$this->db->rollback();
 				return $this->saveRow($rec + array('status' => self::ST_ERROR, 'message' => 'Lieferant anlegen: '.$this->error));
 			}
-			$notes[] = 'Lieferant neu angelegt';
+			$notes[] = 'Lieferant neu angelegt'.($this->supplierHint !== '' ? ' – '.$this->supplierHint : '');
 		}
 		$soc = new Societe($this->db);
 		$soc->fetch($socid);
@@ -336,7 +336,7 @@ class MojEracunImport
 		}
 
 		// schon vorhanden (z. B. früher von Hand erfasst)? Dann nur Dateien anhängen
-		$exist = $this->findInvoice($socid, $d['number']);
+		$exist = $this->findInvoice($socid, $d['number'], $d);
 		if ($exist) {
 			$files = $this->storeFiles($exist, $d, $xml, $soc);
 			$this->db->commit();
@@ -475,41 +475,102 @@ class MojEracunImport
 		return $inv;
 	}
 
+	/** @var string Hinweis aus der letzten Lieferantensuche (z. B. gleicher Name, andere OIB) */
+	public $supplierHint = '';
+
 	/**
-	 * Lieferant über OIB bzw. USt-IdNr. suchen.
+	 * Lieferant suchen: 1. OIB/USt-IdNr. (OIB-Feld, USt-IdNr. mit oder ohne „HR“),
+	 * 2. gleicher Name ohne Rechtsform/Satzzeichen (Name oder Alias), wenn dort keine andere OIB eingetragen ist.
+	 * Fehlende OIB/USt-IdNr. beim gefundenen Lieferanten wird ergänzt.
 	 *
-	 * @param  array $p
+	 * @param  array $p Partei aus dem eRačun
 	 * @return int   rowid oder 0
 	 */
 	public function findSupplier($p)
 	{
+		$this->supplierHint = '';
+		$oib = (string) $p['oib'];
+		$vat = preg_match('/^\d{11}$/', (string) $p['vat']) ? 'HR'.$p['vat'] : (string) $p['vat'];
+		$base = "SELECT s.rowid, s.nom, s.name_alias, s.siren, s.tva_intra, s.fournisseur FROM ".$this->db->prefix()."societe s"
+			." WHERE s.entity IN (".getEntity('societe').") AND s.status = 1";
 		$w = array();
-		if ($p['oib'] !== '') {
-			$w[] = "s.siren = '".$this->db->escape($p['oib'])."'";
-			$w[] = "REPLACE(UPPER(s.tva_intra), ' ', '') = 'HR".$this->db->escape($p['oib'])."'";
+		if ($oib !== '') {
+			$w[] = "REPLACE(s.siren, ' ', '') = '".$this->db->escape($oib)."'";
+			$w[] = "REPLACE(UPPER(s.tva_intra), ' ', '') IN ('HR".$this->db->escape($oib)."', '".$this->db->escape($oib)."')";
 		}
-		if ($p['vat'] !== '') {
-			$w[] = "REPLACE(UPPER(s.tva_intra), ' ', '') = '".$this->db->escape($p['vat'])."'";
+		if ($vat !== '') {
+			$w[] = "REPLACE(UPPER(s.tva_intra), ' ', '') = '".$this->db->escape($vat)."'";
 		}
-		if (!$w) {
-			if ($p['name'] === '') {
-				return 0;
+		$found = null;
+		if ($w) {
+			$res = $this->db->query($base." AND (".implode(' OR ', $w).") ORDER BY s.fournisseur DESC, s.rowid ASC".$this->db->plimit(1));
+			if ($res && ($o = $this->db->fetch_object($res))) {
+				$found = $o;
 			}
-			$w[] = "s.nom = '".$this->db->escape($p['name'])."'";
 		}
-		$sql = "SELECT s.rowid FROM ".$this->db->prefix()."societe s WHERE s.entity IN (".getEntity('societe').") AND s.status = 1 AND (".implode(' OR ', $w).")"
-			." ORDER BY s.fournisseur DESC, s.rowid ASC";
-		$res = $this->db->query($sql.$this->db->plimit(1));
-		if ($res && ($o = $this->db->fetch_object($res))) {
+		if (!$found) {
+			// gleicher Name (ohne Rechtsform, Groß-/Kleinschreibung, Leer- und Satzzeichen)
+			$key = self::nameKey($p['name']);
+			$key2 = self::nameKey($p['trade_name']);
+			if ($key !== '' || $key2 !== '') {
+				$res = $this->db->query($base." ORDER BY s.fournisseur DESC, s.rowid ASC");
+				while ($res && ($o = $this->db->fetch_object($res))) {
+					$k = array(self::nameKey($o->nom), self::nameKey($o->name_alias));
+					if (!array_filter(array($key, $key2), function ($x) use ($k) {
+						return $x !== '' && in_array($x, $k, true);
+					})) {
+						continue;
+					}
+					$theirs = preg_replace('/\D/', '', (string) $o->siren) ?: (preg_match('/^(?:HR)?(\d{11})$/i', str_replace(' ', '', (string) $o->tva_intra), $m) ? $m[1] : '');
+					if ($oib !== '' && $theirs !== '' && $theirs !== $oib) {
+						$this->supplierHint = 'Gleicher Name wie vorhandener Lieferant '.$o->nom.' (id '.$o->rowid.'), aber andere OIB ('.$theirs.') – prüfen bzw. zusammenführen';
+						continue;
+					}
+					$found = $o;
+					break;
+				}
+			}
+		}
+		if (!$found) {
+			return 0;
+		}
+		// Lieferant ergänzen: Lieferanten-Kennzeichen, OIB, USt-IdNr. mit „HR“
+		// direkt per SQL – Societe::update() prüft sonst ältere Lieferantennummern gegen die aktuelle Nummernvorlage
+		$set = array();
+		if (empty($found->fournisseur)) {
 			$s = new Societe($this->db);
-			if ($s->fetch($o->rowid) > 0 && empty($s->fournisseur)) {
+			if ($s->fetch($found->rowid) > 0) {
 				$s->fournisseur = 1;
 				$s->code_fournisseur = -1;
-				$s->update($s->id, $GLOBALS['user'], 0, 1, 1);
+				$s->oldcopy = dol_clone($s, 1);
+				$s->update($s->id, $GLOBALS['user'], 0, 0, 1);
 			}
-			return (int) $o->rowid;
 		}
-		return 0;
+		if ($oib !== '' && trim((string) $found->siren) === '') {
+			$set[] = "siren = '".$this->db->escape($oib)."'";
+		}
+		$tv = str_replace(' ', '', (string) $found->tva_intra);
+		if ($oib !== '' && ($tv === '' || $tv === $oib)) {
+			$set[] = "tva_intra = 'HR".$this->db->escape($oib)."'";
+		}
+		if ($set) {
+			$this->db->query("UPDATE ".$this->db->prefix()."societe SET ".implode(', ', $set)." WHERE rowid = ".((int) $found->rowid));
+		}
+		return (int) $found->rowid;
+	}
+
+	/**
+	 * Vergleichsschlüssel für Firmennamen: ohne Rechtsform, Satz- und Leerzeichen, Kleinbuchstaben.
+	 *
+	 * @param  string $n
+	 * @return string
+	 */
+	public static function nameKey($n)
+	{
+		$n = mb_strtolower(trim((string) $n), 'UTF-8');
+		$n = preg_replace('/\b(j\.?\s*d\.?\s*o\.?\s*o\.?|d\.?\s*o\.?\s*o\.?|d\.?\s*d\.?|gmbh|ag|s\.?\s*p\.?|obrt|vl\.)(?=\W|$).*$/u', '', $n);
+		$n = preg_replace('/[^\p{L}\p{N}]+/u', '', $n);
+		return mb_strlen($n) >= 3 ? $n : '';
 	}
 
 	/**
@@ -560,19 +621,47 @@ class MojEracunImport
 	}
 
 	/**
-	 * Vorhandene Lieferantenrechnung mit gleicher Rechnungsnummer.
+	 * Vorhandene Lieferantenrechnung desselben Lieferanten:
+	 * 1. gleiche Rechnungsnummer, 2. Rechnungsnummer = Poziv na broj des eRačun,
+	 * 3. eine Ziffernfolge (mind. 6 Stellen) aus der Rechnungsnummer steckt in der vorhandenen Nummer und der Betrag ist gleich.
 	 *
 	 * @return FactureFournisseur|null
 	 */
-	private function findInvoice($socid, $number)
+	private function findInvoice($socid, $number, $d = null)
 	{
 		global $conf;
-		$sql = "SELECT rowid FROM ".$this->db->prefix()."facture_fourn WHERE fk_soc = ".((int) $socid)." AND entity = ".((int) $conf->entity)
-			." AND ref_supplier = '".$this->db->escape(dol_trunc($number, 180, 'right', 'UTF-8', 1))."'";
-		$res = $this->db->query($sql);
-		if ($res && ($o = $this->db->fetch_object($res))) {
+		$norm = function ($x) {
+			return strtoupper(preg_replace('/[\s\/\-_.]+/', '', (string) $x));
+		};
+		$res = $this->db->query("SELECT rowid, ref_supplier, total_ttc FROM ".$this->db->prefix()."facture_fourn WHERE fk_soc = ".((int) $socid)
+			." AND entity = ".((int) $conf->entity)." ORDER BY rowid DESC");
+		$hit = 0;
+		$num = $norm($number);
+		$pay = $d ? $norm($d['payment_id']) : '';
+		$amount = $d ? ($d['doctype'] === 'creditnote' ? -1 : 1) * ($d['totals']['gross'] + $d['totals']['rounding']) : null;
+		preg_match_all('/\d{6,}/', (string) $number, $mm);
+		$cores = $mm[0];
+		while ($res && ($o = $this->db->fetch_object($res))) {
+			$ref = $norm($o->ref_supplier);
+			if ($ref === '') {
+				continue;
+			}
+			if ($ref === $num || ($pay !== '' && strlen($pay) >= 8 && $ref === $pay)) {
+				$hit = $o->rowid;
+				break;
+			}
+			if ($amount !== null && abs((float) $o->total_ttc - $amount) < 0.01) {
+				foreach ($cores as $c) {
+					if (strpos($ref, $c) !== false) {
+						$hit = $o->rowid;
+						break 2;
+					}
+				}
+			}
+		}
+		if ($hit) {
 			$f = new FactureFournisseur($this->db);
-			if ($f->fetch($o->rowid) > 0) {
+			if ($f->fetch($hit) > 0) {
 				return $f;
 			}
 		}

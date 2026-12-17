@@ -59,3 +59,4 @@ MerRetry = Erneut abholen
 MerIgnore = Ignorieren
 MerIgnoredBy = ignoriert von %s
 MerNoDocs = Noch keine Dokumente abgeholt
+MerInvoiceDeleted = Rechnung gelöscht – „Erneut abholen“ möglich

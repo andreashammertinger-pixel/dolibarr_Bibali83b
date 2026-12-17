@@ -54,7 +54,8 @@ if ($action === 'fetch' && $canImport) {
 if ($action === 'retry' && $canImport && $eid > 0) {
 	$imp = new MojEracunImport($db);
 	$row = $imp->getRow($eid);
-	if ($row && in_array($row->status, array('error', 'skipped'), true)) {
+	$gone = $row && $row->fk_facture_fourn > 0 && !$db->num_rows($db->query("SELECT rowid FROM ".$db->prefix()."facture_fourn WHERE rowid = ".((int) $row->fk_facture_fourn)));
+	if ($row && (in_array($row->status, array('error', 'skipped'), true) || $gone)) {
 		$db->query("UPDATE ".$db->prefix()."mojeracun_doc SET attempts = 0 WHERE entity = ".((int) $conf->entity)." AND electronic_id = ".((int) $eid));
 		$st = $imp->importOne($user, $imp->client(), array('ElectronicId' => $eid));
 		$row = $imp->getRow($eid);
@@ -134,7 +135,9 @@ while ($resql && ($o = $db->fetch_object($resql))) {
 	print '<td class="right nowraponall">'.($o->amount !== null ? price($o->amount, 0, $langs, 1, -1, -1, $conf->currency) : '').'</td>';
 	print '<td class="nowraponall">'.mojeracunStatusBadge($o->status).'</td>';
 	print '<td class="nowraponall">';
-	if ($o->fk_facture_fourn > 0 && $o->fref !== null) {
+	if ($o->fk_facture_fourn > 0 && $o->fref === null) {
+		print '<span class="opacitymedium">'.$langs->trans('MerInvoiceDeleted').'</span>';
+	} elseif ($o->fk_facture_fourn > 0) {
 		$fstatic->id = $o->fk_facture_fourn;
 		$fstatic->ref = $o->fref;
 		$fstatic->statut = $fstatic->status = $o->fstatus;
@@ -145,7 +148,7 @@ while ($resql && ($o = $db->fetch_object($resql))) {
 	print '<td class="small">'.dol_escape_htmltag($o->message).'</td>';
 	print '<td class="right opacitymedium">'.((int) $o->electronic_id).'</td>';
 	print '<td class="nowraponall right">';
-	if ($canImport && in_array($o->status, array('error', 'skipped'), true)) {
+	if ($canImport && (in_array($o->status, array('error', 'skipped'), true) || ($o->fk_facture_fourn > 0 && $o->fref === null))) {
 		print '<a class="reposition" href="'.$_SERVER['PHP_SELF'].'?action=retry&eid='.((int) $o->electronic_id).'&token='.newToken().'" title="'.dol_escape_htmltag($langs->trans('MerRetry')).'">'.img_picto($langs->trans('MerRetry'), 'refresh').'</a> ';
 	}
 	if ($canImport && $o->status === 'error') {

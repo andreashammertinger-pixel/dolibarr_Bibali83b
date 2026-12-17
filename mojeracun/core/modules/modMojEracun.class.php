@@ -29,7 +29,7 @@ class modMojEracun extends DolibarrModules
 		$this->descriptionlong = 'Holt neue eRačuni aus dem Posteingang von moj-eRačun (API v2), legt Lieferanten und Lieferantenrechnungen (Entwurf) an und speichert PDF und XML mit vorangestelltem Rechnungsdatum.';
 		$this->editor_name = 'Green Villa and Apartment Resorts d.o.o.';
 		$this->editor_url = 'https://www.greenresorts.hr';
-		$this->version = '1.1.1';
+		$this->version = '1.1.2';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'supplier_invoice';
 

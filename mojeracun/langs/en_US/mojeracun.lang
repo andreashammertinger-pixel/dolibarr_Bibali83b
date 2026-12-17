@@ -59,3 +59,4 @@ MerRetry = Fetch again
 MerIgnore = Ignore
 MerIgnoredBy = ignored by %s
 MerNoDocs = No documents fetched yet
+MerInvoiceDeleted = Invoice deleted – "Fetch again" possible
