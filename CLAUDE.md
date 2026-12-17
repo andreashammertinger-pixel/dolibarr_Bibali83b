@@ -17,3 +17,4 @@ Bei jeder Änderung am Modul `hausverwaltung/` (neue Funktion, geänderter Ablau
 * Keine personenbezogenen Daten (Namen, OIB, Verträge) ins Repository.
 * Kroatisch ist bei Dokumenten immer das Original; Eigentümer erhalten zusätzlich eine Kopie in ihrer Sprache.
 * Versionsnummer in `core/modules/modHausverwaltung.class.php`, Eintrag in `CHANGELOG.md`, ZIP mit `./build.sh`.
+* Alle Module (auch neue): Verfasser `editor_name = 'smartIMMO'`, `editor_url = 'https://www.smartimmo.at'` – damit sie in der Modulliste von Dolibarr über die Suche gefunden werden.

@@ -1,5 +1,8 @@
 # Changelog moj-eRačun
 
+## 1.1.3
+- Verfasser des Moduls: smartIMMO (Modulliste in Dolibarr danach durchsuchbar)
+
 ## 1.1.2
 - Lieferantensuche: OIB auch dann gefunden, wenn sie nur als USt-IdNr. ohne „HR“ eingetragen ist; zusätzlich Suche nach gleichem Namen (ohne Rechtsform, Satz- und Leerzeichen, auch Alias), solange dort keine andere OIB steht
 - Gefundener Lieferant bekommt fehlende OIB bzw. USt-IdNr. mit „HR“ ergänzt

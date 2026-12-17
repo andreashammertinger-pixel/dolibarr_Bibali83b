@@ -27,9 +27,9 @@ class modHausverwaltung extends DolibarrModules
 		$this->name = preg_replace('/^mod/i', '', get_class($this));
 		$this->description = 'Hausverwaltung: Betriebskosten, Verteilschlüssel, Vorschreibungen, Rücklagen je Gebäude';
 		$this->descriptionlong = 'Kostenplan je Gebäude/alle Gebäude, Verteilung nach m², monatliche Vorschreibung als Kundenrechnung, automatische Rücklagen-Umbuchung bei Zahlungseingang, Jahresabrechnung und mobile Belegerfassung.';
-		$this->editor_name = 'Green Villa and Apartment Resorts d.o.o.';
-		$this->editor_url = 'https://www.greenresorts.hr';
-		$this->version = '1.12.0';
+		$this->editor_name = 'smartIMMO';
+		$this->editor_url = 'https://www.smartimmo.at';
+		$this->version = '1.12.1';
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
 		$this->picto = 'building';
 
