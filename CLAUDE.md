@@ -17,3 +17,4 @@ Bei jeder Änderung am Modul `hausverwaltung/` (neue Funktion, geänderter Ablau
 * Keine personenbezogenen Daten (Namen, OIB, Verträge) ins Repository.
 * Kroatisch ist bei Dokumenten immer das Original; Eigentümer erhalten zusätzlich eine Kopie in ihrer Sprache.
 * Versionsnummer in `core/modules/modHausverwaltung.class.php`, Eintrag in `CHANGELOG.md`, ZIP mit `./build.sh`.
+* **Verfasser aller Module ist `smartIMMO`**: im Modul-Deskriptor `$this->editor_name = 'smartIMMO';` – bei jedem Update prüfen und bei neuen Modulen von Anfang an so setzen.

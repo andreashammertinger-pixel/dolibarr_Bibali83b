@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.19.3
+- Verfasser (Herausgeber) des Moduls einheitlich **smartIMMO** – in der Modulübersicht von Dolibarr unter diesem Namen zu finden
+
 ## 1.19.2
 - Sprachcodes (z. B. sl_SI, uk_UA) in Auswahllisten und Tabellen gegen automatische Browser-Übersetzung geschützt (wurde zu „en_SI“ verfälscht)
 - Doku: Hinweis, die Browser-Übersetzung für Dolibarr auszuschalten
